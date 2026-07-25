@@ -232,7 +232,18 @@ function App() {
       {view === 'login' && (
         <footer className="app-footer">
           <div className="footer-content">
-            <p>&copy; 2026 BS Creation. All rights reserved.</p>
+            <p>
+              &copy; 2026{' '}
+              <a
+                href="https://bscreation.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-site-link"
+              >
+                BS Creation
+              </a>
+              . All rights reserved.
+            </p>
             <div className="footer-links">
               <span>v2.1.0</span>
               <span className="divider">|</span>

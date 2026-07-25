@@ -719,6 +719,18 @@
   margin: 0;
 }
 
+.footer-site-link {
+  color: #8b5cf6;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.footer-site-link:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
 .footer-links {
   display: flex;
   align-items: center;
