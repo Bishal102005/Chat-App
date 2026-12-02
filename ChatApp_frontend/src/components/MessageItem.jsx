@@ -26,10 +26,41 @@ async function copyTextToClipboard(text) {
   return copied;
 }
 
+const PREVIEW_CHAR_LIMIT = 200;
+const MINI_PREVIEW_CHAR_LIMIT = 140;
+const PREVIEW_LINE_LIMIT = 4;
+
+function getTruncatedText(text, maxChars) {
+  const lines = text.split('\n');
+  let clipped = text;
+  let wasTruncated = false;
+
+  if (lines.length > PREVIEW_LINE_LIMIT) {
+    clipped = lines.slice(0, PREVIEW_LINE_LIMIT).join('\n');
+    wasTruncated = true;
+  }
+
+  const chars = Array.from(clipped);
+  if (chars.length > maxChars) {
+    clipped = chars.slice(0, maxChars).join('').trimEnd();
+    wasTruncated = true;
+  }
+
+  return { clipped, wasTruncated };
+}
+
 const MessageItem = React.memo(({ msg, isMini = false }) => {
   const [copied, setCopied] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const resetTimerRef = useRef(null);
   const canCopy = !msg.audio && typeof msg.text === 'string' && msg.text.length > 0;
+
+  const charLimit = isMini ? MINI_PREVIEW_CHAR_LIMIT : PREVIEW_CHAR_LIMIT;
+  const { clipped, wasTruncated } = !msg.audio && typeof msg.text === 'string'
+    ? getTruncatedText(msg.text, charLimit)
+    : { clipped: '', wasTruncated: false };
+
+  const displayedText = wasTruncated && !isExpanded ? `${clipped}...` : msg.text;
 
   useEffect(() => {
     return () => {
@@ -63,7 +94,21 @@ const MessageItem = React.memo(({ msg, isMini = false }) => {
               <audio src={msg.audio} controls />
             </div>
           ) : (
-            <span style={{ whiteSpace: 'pre-wrap' }}>{msg.text}</span>
+            <span style={{ whiteSpace: 'pre-wrap' }}>
+              {displayedText}
+              {wasTruncated && (
+                <>
+                  {' '}
+                  <button
+                    type="button"
+                    className="see-more-btn"
+                    onClick={() => setIsExpanded((prev) => !prev)}
+                  >
+                    {isExpanded ? 'See less' : 'See more'}
+                  </button>
+                </>
+              )}
+            </span>
           )}
         </div>
         {(msg.time || canCopy) && (

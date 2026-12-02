@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 const LoginView = ({ onLogin }) => {
   const [inputName, setInputName] = useState('');
@@ -13,17 +13,21 @@ const LoginView = ({ onLogin }) => {
   return (
     <div className="login-page">
       <div className="logo-icon">💬</div>
-      <h1>Chatly</h1>
-      <p>Connect privately. Chat securely.</p>
+      <h1>Welcome Back</h1>
+      <p>Sign in with a nickname to join Chatly</p>
       <form className="login-form" onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Enter your nickname"
-          value={inputName}
-          onChange={(e) => setInputName(e.target.value)}
-          autoFocus
-          required
-        />
+        <div className="login-field">
+          <label htmlFor="nickname-input">Nickname</label>
+          <input
+            id="nickname-input"
+            type="text"
+            placeholder="Enter your nickname"
+            value={inputName}
+            onChange={(e) => setInputName(e.target.value)}
+            autoFocus
+            required
+          />
+        </div>
         <button type="submit">Enter Lobby</button>
       </form>
     </div>
