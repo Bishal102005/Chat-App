@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ChatlyLogo from './ChatlyLogo';
 
 const LoginView = ({ onLogin }) => {
   const [inputName, setInputName] = useState('');
@@ -12,9 +13,11 @@ const LoginView = ({ onLogin }) => {
 
   return (
     <div className="login-page">
-      <div className="logo-icon">💬</div>
-      <h1>Welcome Back</h1>
-      <p>Sign in with a nickname to join Chatly</p>
+      <div className="logo-icon">
+        <ChatlyLogo size={78} />
+      </div>
+      <h1>Welcome Chatly</h1>
+      <p>Sign in with a nickname to start chatting</p>
       <form className="login-form" onSubmit={handleSubmit}>
         <div className="login-field">
           <label htmlFor="nickname-input">Nickname</label>

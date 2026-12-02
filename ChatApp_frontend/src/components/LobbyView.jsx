@@ -1,18 +1,19 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import UserCard from './UserCard';
 import MessageItem from './MessageItem';
 import MessageInput from './MessageInput';
+import ChatlyLogo from './ChatlyLogo';
 
 const getAvatarUrl = (name) => {
   return `https://api.dicebear.com/9.x/adventurer-neutral/svg?seed=${encodeURIComponent(name)}`;
 };
 
-const LobbyView = ({ 
-  userName, 
-  onlineUsers, 
-  groupMessages, 
-  onLogout, 
-  onSendChatRequest, 
+const LobbyView = ({
+  userName,
+  onlineUsers,
+  groupMessages,
+  onLogout,
+  onSendChatRequest,
   pendingRequest,
   onSendGroupMessage,
   onGroupTyping,
@@ -37,7 +38,7 @@ const LobbyView = ({
     <div className="lobby-view">
       <header className="lobby-header">
         <div className="lobby-header-left">
-          <h2><span>💬</span> Chatly</h2>
+          <h2><ChatlyLogo size={32} /> Chatly</h2>
           <div className="status-badge">
             <div className="status-dot"></div>
             {onlineUsers.length} Online
@@ -64,11 +65,11 @@ const LobbyView = ({
             ) : (
               <div className="user-cards">
                 {otherUsers.map((user) => (
-                  <UserCard 
-                    key={user.socketId} 
-                    user={user} 
-                    pendingRequest={pendingRequest} 
-                    onSendRequest={onSendChatRequest} 
+                  <UserCard
+                    key={user.socketId}
+                    user={user}
+                    pendingRequest={pendingRequest}
+                    onSendRequest={onSendChatRequest}
                   />
                 ))}
               </div>
@@ -88,8 +89,8 @@ const LobbyView = ({
                 <MessageItem key={msg.id || i} msg={msg} isMini={true} />
               ))}
             </div>
-            
-            <MessageInput 
+
+            <MessageInput
               isMini={true}
               onSendMessage={onSendGroupMessage}
               onTyping={onGroupTyping}
