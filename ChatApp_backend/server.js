@@ -164,7 +164,60 @@ app.get('/', (req, res) => {
   res.send('<h1>Chat Server is Running</h1>');
 });
 
+// Health check endpoint for Render
+app.get('/health', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString()
+  });
+});
+
+const PING_INTERVAL_MS = 5000;
+const PING_TIMEOUT_MS = 4000;
+
+/**
+ * Periodically pings the /health endpoint to keep the Render deployment awake.
+ */
+function startKeepAlivePing(port) {
+  const baseUrl = (
+    process.env.RENDER_EXTERNAL_URL ||
+    process.env.HEALTH_CHECK_URL ||
+    process.env.BACKEND_URL ||
+    `http://localhost:${port}`
+  ).replace(/\/+$/, '');
+  const healthUrl = `${baseUrl}/health`;
+  let isPinging = false;
+
+  console.log(`Health check keep-alive started: pinging ${healthUrl} every ${PING_INTERVAL_MS / 1000}s`);
+
+  const intervalId = setInterval(async () => {
+    if (isPinging) return;
+    isPinging = true;
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), PING_TIMEOUT_MS);
+
+    try {
+      const response = await fetch(healthUrl, { signal: controller.signal });
+      if (!response.ok) {
+        console.warn(`Health check ping returned status ${response.status}`);
+      }
+      await response.body?.cancel();
+    } catch (error) {
+      console.error(`Health check ping failed for ${healthUrl}:`, error.message);
+    } finally {
+      clearTimeout(timeoutId);
+      isPinging = false;
+    }
+  }, PING_INTERVAL_MS);
+
+  intervalId.unref();
+  server.on('close', () => clearInterval(intervalId));
+}
+
 const PORT = process.env.PORT || 3000;
 server.listen(PORT, () => {
   console.log(`server running at port ${PORT}`);
+  startKeepAlivePing(PORT);
 });
